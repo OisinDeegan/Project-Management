@@ -1,0 +1,32 @@
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.calendar-day {
+    min-height: 85px;
+    padding: 8px;
+    background: #f1f5f9;
+    border-radius: 5px;
+}
+
+.calendar-day strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.calendar-job {
+    font-size: 12px;
+    background: #dbeafe;
+    padding: 4px;
+    margin-top: 4px;
+    border-radius: 4px;
+}
