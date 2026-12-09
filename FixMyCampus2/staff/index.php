@@ -20,6 +20,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $action = (string)($_POST['action'] ?? '');
 
+    if (($_POST['action'] ?? '') === 'add_note') {
+    // Check CSRF token
+    if (
+        !hash_equals(
+            $_SESSION['csrf_token'] ?? '',
+            (string)($_POST['csrf_token'] ?? '')
+        )
+    ) {
+        die('Invalid security token.');
+    }
+
+    $reportId = (string)($_POST['report_id'] ?? '');
+    $noteText = trim((string)($_POST['note_text'] ?? ''));
+
+    if (!isset($_SESSION['reports'][$reportId])) {
+        die('Report not found.');
+    }
+
+    if ($noteText === '') {
+        header('Location: index.php?note_error=empty');
+        exit;
+    }
+
+    if (strlen($noteText) > 5000) {
+        header('Location: index.php?note_error=long');
+        exit;
+    }
+
+    // Get the current staff username when available
+    $author = $_SESSION['staff_username']
+        ?? $_SESSION['username']
+        ?? 'Staff member';
+
+    if (!isset($_SESSION['reports'][$reportId]['notes'])) {
+        $_SESSION['reports'][$reportId]['notes'] = [];
+    }
+
+    $_SESSION['reports'][$reportId]['notes'][] = [
+        'text' => $noteText,
+        'author' => $author,
+        'date' => date('Y-m-d H:i:s')
+    ];
+
+    header('Location: index.php?note_added=1');
+    exit;
+}
+
     if ($action === 'update_report') {
         $reportId = (string)($_POST['report_id'] ?? '');
         $newStatus = (string)($_POST['status'] ?? '');
@@ -388,7 +435,70 @@ if ($calendarJson === false) {
                                 <p><strong>Attached photo:</strong></p>
                                 <img class="report-details-photo" src="<?= h((string)$report['photo']) ?>" alt="Attached report photo">
                             <?php endif; ?>
-                        </section>
+
+                            <!-- Staff Notes -->
+                            <div class="staff-notes-section">
+                                <h3>Staff Notes</h3>
+
+                                <?php $reportNotes = $report['notes'] ?? []; ?>
+
+                                <?php if (!empty($reportNotes)): ?>
+                                    <div class="staff-notes-list">
+                                        <?php foreach ($reportNotes as $note): ?>
+                                            <div class="staff-note">
+                                                <p class="staff-note-text">
+                                                    <?= h($note['text'] ?? '') ?>
+                                                </p>
+
+                                                <div class="staff-note-meta">
+                                                    <span>
+                                                        <?= h($note['author'] ?? 'Staff member') ?>
+                                                    </span>
+                                                    <span>
+                                                        <?= h($note['date'] ?? '') ?>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php else: ?>
+                                    <p class="no-staff-notes">No notes have been added yet.</p>
+                                <?php endif; ?>
+
+                                <form method="POST" action="index.php" class="staff-note-form">
+                                    <input type="hidden" name="action" value="add_note">
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= h($_SESSION['csrf_token']) ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="report_id"
+                                        value="<?= h((string)$reportId) ?>"
+                                    >
+
+                                    <label for="note-text-<?= h((string)$reportId) ?>">
+                                        Add a technical note
+                                    </label>
+
+                                    <textarea
+                                        id="note-text-<?= h((string)$reportId) ?>"
+                                        name="note_text"
+                                        rows="4"
+                                        maxlength="5000"
+                                        placeholder="Record technical details, diagnosis or repair actions..."
+                                        required
+                                    ></textarea>
+
+                                    <button type="submit" class="add-note-button">
+                                        Add Note
+                                    </button>
+                                </form>
+                            </div>
+                                                    </section>
                     </div>
                 <?php endforeach; ?>
             </div>
