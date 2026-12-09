@@ -1,0 +1,17 @@
+.settings-menu {
+    display: none;
+    padding: 20px;
+    margin-top: 15px;
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.settings-menu label {
+    display: block;
+    margin-top: 12px;
+}
+
+.settings-menu input {
+    display: block;
+    margin: 5px 0 12px;
+}
