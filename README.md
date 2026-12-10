@@ -36,6 +36,9 @@ The planned application will include:
 - **Staff Dashboard:** Maintenance and IT staff can view and manage reports.
 - **Status Updates:** Staff can update reports as issues are being addressed.
 
+## How to run
+The web application is currently live at fixmycampus.infinityfree.io
+
 ## Project Structure
 
 ```text
